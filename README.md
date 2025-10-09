@@ -79,5 +79,4 @@ This script stitches two images together to create a single panoramic mosaic. It
 ### Helper Files
 * **`point_picker.py`**: Provides functions for users to interactively select corresponding points on images using `matplotlib`.
 * **`multiresolution_blending.py`**: Contains the logic for blending two images smoothly using Laplacian and Gaussian pyramids. This technique ensures that the seam between the stitched images is not visible.
-* **`corner.py`**: Implements Harris corner detection to automatically find feature points in an image, which can be used for automatic homography estimation.
 * **`utils.py`**: A utility module containing helper functions for common tasks such as loading, displaying, and saving images, as well as type conversions between `uint8` and `float64`.
