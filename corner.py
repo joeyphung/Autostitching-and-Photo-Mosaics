@@ -16,7 +16,7 @@ def save_harris_on_image(img, img_pts, img_name):
         cv.circle(img, (x, y), radius=1, color=(0,0,255), thickness=-1)
 
     # Save images
-    cv.imwrite(f"./out/2.1/harris_points_{img_name}.jpg", img)
+    save_img("./out/2.1", f"harris_points_{img_name}", img, normalize=False, bgr=True)
 
 def ANMS():
     pass
@@ -37,7 +37,7 @@ if __name__ == "__main__":
         img_path = "./data/temp1.png"
 
     # Load the images in RGB for get_pts and convert to floats for internal computation
-    img, img_name = load_img(img_path, cv.IMREAD_COLOR_BGR, to_float=True, display=False)
+    img, img_name = load_img(img_path, cv.IMREAD_COLOR_BGR, to_float=True, display=False, shrink=True)
 
     gray_img = cv.cvtColor(float64_to_uint8(img), cv.COLOR_BGR2GRAY)
     h, coords = get_harris_corners(gray_img)
@@ -46,5 +46,5 @@ if __name__ == "__main__":
     display_img(h)
 
     save_harris_on_image(img, coords, img_name)
-    save_img("./out/2.1", f"{img_name}_harris.jpg", h, normalize=False)
+    save_img("./out/2.1", f"{img_name}_harris", h, normalize=False)
     

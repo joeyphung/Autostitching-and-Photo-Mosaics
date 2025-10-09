@@ -52,28 +52,29 @@ def mosaic(img1, img2, img1_name, img2_name, img1_pts, img2_pts, nn, display, sa
         img1_warped = warpImageBilinear(img1, H)
 
     display_img(img1_warped, bgr=False) if display else None
-    save_img("./out/1.4", f"{img1_name}_warped.jpg", img1_warped, normalize=False, bgr=False) if save else None
+    save_img("./out/1.4", f"{img1_name}_warped", img1_warped, normalize=False, bgr=False) if save else None
 
     # Shift image 2 to align with image 1
     _, _, disp_w, disp_h = get_bounding_box(img1, H)
     img2_shifted = translate_img(img2, disp_w, disp_h)
     display_img(img2_shifted, bgr=False) if display else None
-    save_img("./out/1.4", f"{img2_name}_shifted.jpg", img2_shifted, normalize=False, bgr=False) if save else None
+    save_img("./out/1.4", f"{img2_name}_shifted", img2_shifted, normalize=False, bgr=False) if save else None
     
     # Pad the images to the same size
     img1_padded, img2_padded = pad_to_same_size(img1_warped, img2_shifted)
-    save_img("./out/1.4", f"{img1_name}_padded.jpg", img1_padded, normalize=False, bgr=False) if save else None
-    save_img("./out/1.4", f"{img2_name}_padded.jpg", img2_padded, normalize=False, bgr=False) if save else None
+    save_img("./out/1.4", f"{img1_name}_padded", img1_padded, normalize=False, bgr=False) if save else None
+    save_img("./out/1.4", f"{img2_name}_padded", img2_padded, normalize=False, bgr=False) if save else None
 
     # Combine the images using multiresolution blending
     img_mosaic, mask1, mask2 = blend(img1_padded, img2_padded, 5)
     display_img(mask1, bgr=False) if display else None
     display_img(mask2, bgr=False) if display else None
     display_img(img_mosaic, bgr=False) if display else None 
-    save_img("./out/1.4", f"{img1_name}_{img2_name}_mosaic.jpg", img_mosaic, normalize=False, bgr=False) if save else None
-    save_img("./out/1.4", f"{img1_name}_mask.jpg", mask1, normalize=False, bgr=False) if save else None
-    save_img("./out/1.4", f"{img2_name}_mask.jpg", mask2, normalize=False, bgr=False) if save else None
+    save_img("./out/1.4", f"{img1_name}_{img2_name}_mosaic", img_mosaic, normalize=False, bgr=False) if save else None
 
+    # Since the masks are a distance value, they are currently out of range and need to be normalized first
+    save_img("./out/1.4", f"{img1_name}_mask", mask1, normalize=True, bgr=False) if save else None
+    save_img("./out/1.4", f"{img2_name}_mask", mask2, normalize=True, bgr=False) if save else None
     return img_mosaic
     
 if __name__ == "__main__":
@@ -95,14 +96,14 @@ if __name__ == "__main__":
 
     # Manually set values (not from the command line)
     else:
-        img1_path = "./data/temp1.png"
-        img2_path = "./data/temp2.png"
+        img1_path = "./data/img5.jpg"
+        img2_path = "./data/img6.jpg"
         get_new_pts = False
         nn = False
 
     # Load the images in RGB for get_pts and convert to floats for internal computation
-    img1, img1_name = load_img(img1_path, cv.IMREAD_COLOR_RGB, to_float=True, display=False)
-    img2, img2_name = load_img(img2_path, cv.IMREAD_COLOR_RGB, to_float=True, display=False)
+    img1, img1_name = load_img(img1_path, cv.IMREAD_COLOR_RGB, to_float=True, display=False, shrink=True)
+    img2, img2_name = load_img(img2_path, cv.IMREAD_COLOR_RGB, to_float=True, display=False, shrink=True)
 
     # Either get new correspondence points or load them from a saved file
     if get_new_pts:
@@ -111,4 +112,4 @@ if __name__ == "__main__":
     else:
         img1_pts, img2_pts = load_correspondence_points("./out/1.4", img1_name, img2_name)
 
-    mosaic(img1, img2, img1_name, img2_name, img1_pts, img2_pts, nn=nn, display=True, save=True)
+    mosaic(img1, img2, img1_name, img2_name, img1_pts, img2_pts, nn=nn, display=False, save=True)

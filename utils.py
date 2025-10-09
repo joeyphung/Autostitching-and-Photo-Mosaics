@@ -9,9 +9,13 @@ def path_to_filename(filename):
 
 # Loads an image from a specified path with a specified cv_type and displays it if the display flag is set to True
 # Also converts to float is the to_float flag is set
-def load_img(path, cv_type, to_float, display):
+def load_img(path, cv_type, to_float, display, shrink):
     img = cv.imread(path, cv_type)
     assert img is not None
+
+    if shrink:
+        while img.shape[0] * img.shape[1] >  1000 * 1000:
+            img = cv.resize(img, (0, 0), fx = 0.5, fy = 0.5, interpolation = cv.INTER_AREA)
 
     # Convert image front uints to floats for internal computation
     if to_float:
@@ -68,7 +72,7 @@ def save_img(folder_path, file_name, img, normalize, bgr=True):
             img = cv.cvtColor(img, cv.COLOR_RGB2BGR)
 
     os.makedirs(folder_path, exist_ok=True)                  # Make the folder in case it doesn't exist             
-    success = cv.imwrite(folder_path + "/" + file_name, img) # Write to the folder and assert that it was successful
+    success = cv.imwrite(folder_path + "/" + file_name + ".png", img) # Write to the folder and assert that it was successful
     assert success
 
 def float64_to_uint8(img):

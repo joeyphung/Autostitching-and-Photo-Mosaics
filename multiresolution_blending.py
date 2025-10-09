@@ -73,21 +73,7 @@ def reconstruct_img(lap_stack):
     reconstructed_img = np.sum(np_lap_stack, axis=0) # Sum across dim 0
     return reconstructed_img
 
-def display_stack(stack, N, bgr, save, folder_path=None, file_name=None):
-    for i in range(N):
-        img = stack[i]
-        img = normalize_img(img)
-        display_img(img, bgr=bgr)
-
-        if save:
-            save_img(folder_path, f"{file_name}_{i}.jpg", normalize=False, img=img)
-
 def blend(img1, img2, N):
-    # Ensures that we work with reasonable image sizes by resizing down images and mask until the size is good
-    while img1.shape[0] * img1.shape[1] >  1000 * 1000:
-        img1 = cv.resize(img1, (0, 0), fx = 0.5, fy = 0.5, interpolation = cv.INTER_AREA)
-        img2 = cv.resize(img2, (0, 0), fx = 0.5, fy = 0.5, interpolation = cv.INTER_AREA)
-
     # The mask is found by applying bwtwist on the alpha channels of both images and applying a greater than operation
     mask1 = ndimage.distance_transform_edt(img1[:, :, 3])
     mask2 = ndimage.distance_transform_edt(img2[:, :, 3])
@@ -109,6 +95,6 @@ def blend(img1, img2, N):
 
     # Reconstruct the blended image and normalize it
     blended_img = reconstruct_img(combined_stack)
-    normalized_alpha = normalize_img(blended_img)
-    
-    return normalized_alpha, mask1, mask2
+    normalized_img = np.clip(blended_img, 0, 1)
+        
+    return normalized_img, mask1, mask2

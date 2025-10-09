@@ -74,16 +74,17 @@ def save_points_on_images(img1, img2, img1_pts, img2_pts, img1_name, img2_name):
     # Draw points on img1
     for pt in img1_pts:
         x, y = int(pt[0]), int(pt[1])
-        cv.circle(img1, (x, y), radius=5, color=(0,0,255), thickness=-1)
+        cv.circle(img1, (x, y), radius=10, color=(0,0,255), thickness=-1)
 
     # Draw points on img2
     for pt in img2_pts:
         x, y = int(pt[0]), int(pt[1])
-        cv.circle(img2, (x, y), radius=5, color=(0,0,255), thickness=-1)
+        cv.circle(img2, (x, y), radius=10, color=(0,0,255), thickness=-1)
 
     # Save images
-    cv.imwrite(f"./out/1.2/correspondence_{img1_name}.jpg", img1)
-    cv.imwrite(f"./out/1.2/correspondence_{img2_name}.jpg", img2)
+    
+    save_img("./out/1.2", f"correspondence_{img1_name}", img1, normalize=False, bgr=True)
+    save_img("./out/1.2", f"correspondence_{img2_name}", img2, normalize=False, bgr=True)
 
 def get_rect_img_pts(img):
     # Show both images side-by-side

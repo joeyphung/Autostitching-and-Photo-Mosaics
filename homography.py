@@ -46,13 +46,13 @@ if __name__ == "__main__":
 
     # Manually set values (not from the command line)
     else:
-        img1_path = "./data/temp1.png"
-        img2_path = "./data/temp2.png"
+        img1_path = "./data/img3.jpg"
+        img2_path = "./data/img4.jpg"
         get_new_pts = False
 
     # Load the images in RGB for get_pts and convert to floats for internal computation
-    img1, img1_name = load_img(img1_path, cv.IMREAD_COLOR_RGB, to_float=True, display=False)
-    img2, img2_name = load_img(img2_path, cv.IMREAD_COLOR_RGB, to_float=True, display=False)
+    img1, img1_name = load_img(img1_path, cv.IMREAD_COLOR_RGB, to_float=True, display=False, shrink=True)
+    img2, img2_name = load_img(img2_path, cv.IMREAD_COLOR_RGB, to_float=True, display=False, shrink=True)
 
     # Either get new correspondence points or load them from a saved file
     if get_new_pts:

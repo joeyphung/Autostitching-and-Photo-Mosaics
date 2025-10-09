@@ -100,7 +100,6 @@ def get_bounding_box(img, H):
     new_w = math.ceil(x_max - x_min)
     new_h = math.ceil(y_max - y_min)
     
-    # No need to turn these into ints as final coordinates are converted to ints before being indexed
     disp_w = x_min
     disp_h = y_min
     
@@ -109,8 +108,8 @@ def get_bounding_box(img, H):
 # Point is an np.array of dim (2,), returns a transformed point of dim (2,)
 # Takes in points of the form (x, y) and returns them in the same form
 def transform_pt(H, pt):                                                             
-    pt_homo = np.append(pt, 1)               # Convert to homogenous coordinates by appending a 1                               
-    pt_homo_t = H @ pt_homo                  # Tranform the point                                                               
+    pt_homo = np.append(pt, 1)               # Convert to homogenous coordinates by appending a 1
+    pt_homo_t = H @ pt_homo                  # Tranform the point                       
     pt_homo_t = pt_homo_t[:2] / pt_homo_t[2] # Normalize the point to have a z value of 1 and then get rid of the last dimension
     return pt_homo_t
 
@@ -131,13 +130,13 @@ if __name__ == "__main__":
 
     # Manually set values (not from the command line)
     else:
-        img1_path = "./data/temp1.png"
-        img2_path = "./data/temp2.png"
+        img1_path = "./data/img1.jpg"
+        img2_path = "./data/img2.jpg"
         get_new_pts = False
 
     # Load the images in RGB for get_pts and convert to floats for internal computation
-    img1, img1_name = load_img(img1_path, cv.IMREAD_COLOR_RGB, to_float=True, display=False)
-    img2, img2_name = load_img(img2_path, cv.IMREAD_COLOR_RGB, to_float=True, display=False)
+    img1, img1_name = load_img(img1_path, cv.IMREAD_COLOR_RGB, to_float=True, display=False, shrink=True)
+    img2, img2_name = load_img(img2_path, cv.IMREAD_COLOR_RGB, to_float=True, display=False, shrink=True)
 
     # Either get new correspondence points or load them from a saved file
     if get_new_pts:
@@ -152,8 +151,8 @@ if __name__ == "__main__":
     # Warp the image
     imwarped_nn = warpImageNearestNeighbor(img1, H)
     display_img(imwarped_nn, bgr=False)
-    save_img("./out/1.3", f"{img1_name}_nn_image.jpg", imwarped_nn, normalize=True, bgr=False)
+    save_img("./out/1.3", f"{img1_name}_nn_image", imwarped_nn, normalize=True, bgr=False)
 
     imwarped_bil = warpImageBilinear(img1, H)
     display_img(imwarped_bil, bgr=False)
-    save_img("./out/1.3", f"{img1_name}bil_image.jpg", imwarped_bil, normalize=True, bgr=False)
+    save_img("./out/1.3", f"{img1_name}_bil_image", imwarped_bil, normalize=True, bgr=False)

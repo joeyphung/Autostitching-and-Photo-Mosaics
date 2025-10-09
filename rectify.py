@@ -27,6 +27,21 @@ def get_rect_pts(img_pts):
 
     return rect_pts, (new_w, new_h)
 
+def rectify(img, img_name, img_pts):
+    # Get the rectification points from the corners that were picked on the image
+    # Makes a rough guess as to the size of the resulting image
+    rect_pts, out_dim = get_rect_pts(img_pts)
+    H = computeH(img_pts, rect_pts)
+
+    if nn:
+        img_rect = warpImageNearestNeighbor(img, H, out_dim=out_dim)
+    else:
+        img_rect = warpImageBilinear(img, H, out_dim=out_dim)
+
+    display_img(img_rect, bgr=False)
+    save_img("./out/1.3", f"{img_name}_rectified", img_rect, normalize=False, bgr=False)
+    return img_rect
+
 if __name__ == "__main__":
     command_line = False
 
@@ -44,12 +59,12 @@ if __name__ == "__main__":
 
     # Manually set values (not from the command line)
     else:
-        img_path = "./data/temp3.png"
+        img_path = "./data/img13.jpg"
         get_new_pts = False
-        nn = True
+        nn = False
 
     # Load the images in RGB for get_pts and convert to floats for internal computation
-    img, img_name = load_img(img_path, cv.IMREAD_COLOR_RGB, to_float=True, display=False)
+    img, img_name = load_img(img_path, cv.IMREAD_COLOR_RGB, to_float=True, display=False, shrink=True)
 
     # Either get new rectify points or load them from a saved file
     if get_new_pts:
@@ -58,15 +73,4 @@ if __name__ == "__main__":
     else:
         img_pts = load_rectify_points("./out/1.3", img_name)
 
-    # Get the rectification points from the corners that were picked on the image
-    # Makes a rough guess as to the size of the resulting image
-    rect_pts, out_dim = get_rect_pts(img_pts)
-    H = computeH(img_pts, rect_pts)
-
-    if nn:
-        img_rect = warpImageNearestNeighbor(img, H, out_dim=out_dim)
-    else:
-        img_rect = warpImageBilinear(img, H, out_dim=out_dim)
-
-    display_img(img_rect, bgr=False)
-    save_img("./out/1.3", f"{img_name}_rectified.jpg", img_rect, normalize=False, bgr=False)
+    rectify(img, img_name, img_pts)
