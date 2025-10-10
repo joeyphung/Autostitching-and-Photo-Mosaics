@@ -9,42 +9,49 @@ def save_harris_on_image(img, img_name):
     gray_img = cv.cvtColor(img, cv.COLOR_BGR2GRAY)
     h, harris_pts = get_harris_corners(gray_img)
 
-    # Draw points on a copy of the image (so not to mutate the original)
-    n = harris_pts.shape[1]
-    img_copy = img.copy()
-    for i in range(n):
-        pt_x = harris_pts[1, i] 
-        pt_y = harris_pts[0, i]
-        x, y = int(pt_x), int(pt_y)
-        cv.circle(img_copy, (x, y), radius=3, color=(0,0,255), thickness=-1)
+    # Formatting harris_pts into the form draw_on_img expects which is (x, y)
+    harris_pts = harris_pts.T
+    harris_pts = harris_pts[:, ::-1]
+
+    colored_img = draw_on_img(img, harris_pts, radii=2, color=(255,0,0))
 
     # Save images
-    save_img("./out/2.1", f"{img_name}_harris_points", img_copy, normalize=False, bgr=True)
+    save_img("./out/2.1", f"{img_name}_harris_points", colored_img, normalize=False, bgr=True)
     save_img("./out/2.1", f"{img_name}_harris_image", h, normalize=False)
 
 # Given an image and a (2, n) array of it's harris points, saves an image with the harris points marked on it
 def save_ANMS_on_image(img, img_name, N):
-    ANMS_pts = ANMS(img, N)
+    ANMS_pts, r = ANMS(img, N)
+    print(f"r = {r}") # Print the smallest radius
 
-    # Draw points on a copy of the image (so not to mutate the original)
-    n = ANMS_pts.shape[0]
-    img_copy = img.copy()
-    for i in range(n):
-        pt_x = ANMS_pts[i, 1] 
-        pt_y = ANMS_pts[i, 0]
-        x, y = int(pt_x), int(pt_y)
-        cv.circle(img_copy, (x, y), radius=3, color=(0,255,0), thickness=-1)
+    # Draw the harris_img
+    # Convert to a gray image since get_harris_corners takes a grayscale image
+    gray_img = cv.cvtColor(img, cv.COLOR_BGR2GRAY)
+    h, harris_pts = get_harris_corners(gray_img)
+    harris_pts = harris_pts.T
+    harris_pts = harris_pts[:, ::-1]
+    harris_img = draw_on_img(img, harris_pts, radii=2, color=(255,0,0))
 
-    # Save images
-    save_img("./out/2.1", f"{img_name}_ANMS_points", img_copy, normalize=False, bgr=True)
+    # Formatting ANMS_pts into the form draw_on_img expects which is (x, y)
+    # Draw the ANMS_img
+    ANMS_pts = ANMS_pts[:, ::-1]
+    ANMS_img = draw_on_img(img, ANMS_pts, radii=7, color=(0,255,0))
+    
+    # Draw the combined harris and ANMS image
+    harris_ANMS_img = draw_on_img(harris_img, ANMS_pts, radii=5, color=(0,255,0))
 
-def ANMS(img, N, c=0.9):
+    # Save the image
+    save_img("./out/2.1", f"{img_name}_ANMS_points", ANMS_img, normalize=False, bgr=True)
+    save_img("./out/2.1", f"{img_name}_harris_ANMS_points", harris_ANMS_img, normalize=False, bgr=True)
+
+# Returns an array consisting of the locations of the AMNS points
+def ANMS(img, num_pts, c=0.9):
     # Convert to a gray image since get_harris_corners takes a grayscale image
     gray_img = cv.cvtColor(img, cv.COLOR_BGR2GRAY)
     h, harris_pts = get_harris_corners(gray_img)
     harris_pts = harris_pts.T
     n = harris_pts.shape[0]
-    assert N < n
+    assert num_pts < n
 
     # Create a KD of the points for quick lookup of nearest neighbors
     tree = cKDTree(harris_pts)
@@ -83,8 +90,9 @@ def ANMS(img, N, c=0.9):
     radii.sort(key=lambda x: x[0])
 
     # Use the top N largest and grab their points from harris_pts to put into ANMS_pts
-    ANMS_pts = np.array([harris_pts[radii[N - 1 - i][1]] for i in range(N)])
-    return ANMS_pts
+    ANMS_pts = np.array([harris_pts[radii[n - 1 - i][1]] for i in range(num_pts)])
+    r = radii[n - 1 - num_pts][0]
+    return ANMS_pts, r
 
 if __name__ == "__main__":
     command_line = False
@@ -92,20 +100,20 @@ if __name__ == "__main__":
     # Retrieve the arguments from the command line
     if command_line:
         parser = argparse.ArgumentParser()
-        parser.add_argument("img_path", type=str, help="Path to the image 1 file")
-        parser.add_argument("num_points", type=str, help="Number of points returned from ANMS")
+        parser.add_argument("img_path", type=str, help="Path to the image file")
+        parser.add_argument("num_pts", type=str, help="Number of points returned from ANMS")
         args = parser.parse_args()
 
         img_path = args.img_path
-        num_points = args.num_points
+        num_pts = args.num_pts
 
     # Manually set values (not from the command line)
     else:
         img_path = "./data/img1.jpg"
-        num_points = 250
+        num_pts = 500
 
     # Load the images in BGR, no need to convert to float since no internal computation on the images is being done 
     img, img_name = load_img(img_path, cv.IMREAD_COLOR_BGR, to_float=False, display=False, shrink=True)
 
     save_harris_on_image(img, img_name)
-    save_ANMS_on_image(img, img_name, N=num_points)
+    save_ANMS_on_image(img, img_name, N=num_pts)

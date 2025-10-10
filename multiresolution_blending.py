@@ -1,47 +1,9 @@
 from utils import *
-from scipy import signal
 from scipy import ndimage
 
-# Get a 2 dimension gaussian filter by getting a 1 dimensional gaussian filter and applying an outer product with it's transpose
-def get_2D_Gaussian(ksize, sigma):
-    dim1_gaussian = cv.getGaussianKernel(ksize, sigma)
-    dim2_gaussian = dim1_gaussian @ dim1_gaussian.T
-    return dim2_gaussian
-
-# Returns a function applied on everything channel of the image as a list
-def func_img(img, func):
-    if img.ndim == 3: 
-        channels = cv.split(img)
-        channels = list(channels)
-    elif img.ndim == 2: # grayscale image (1 color channel)
-        channels = [img]
-    else:
-        raise RuntimeError
-    
-    for i in range(len(channels)):
-        channels[i] = func(channels[i])
-
-    return channels
-
-def blur_channel(channel, ksize, sigma):
-    gaussian = get_2D_Gaussian(ksize, sigma)
-
-    # Convolve with a gaussian to get the low frequency components
-    blurred_channel = signal.convolve2d(channel, gaussian, mode="same", boundary="symm")
-
-    return blurred_channel
-
-def blur_image(img, ksize, sigma):
-    # Blur all of the channels in the image
-    blurred_channels = func_img(img, lambda x: blur_channel(x, ksize, sigma))
-    
-    # Combine the channels back together for the sharpened image
-    blurred_img = cv.merge(blurred_channels)
-    return blurred_img
-
-# Applies a low pass filter over an image
+# Applies a low pass filter over an image, with symmetric borders
 def low_pass_img(img, ksize, sigma):
-    low_img = blur_image(img, ksize, sigma)
+    low_img = cv.GaussianBlur(img, (ksize, ksize), sigma, borderType=cv.BORDER_REFLECT)
     return low_img
 
 # Forms a gaussian stack by repeatedly applying a gaussian filter on an image
@@ -49,7 +11,7 @@ def gaussian_stack(img, N):
     stack = [img]
     for i in range(N):
         sigma = 2 ** i
-        ksize = 5 * sigma
+        ksize = 6 * sigma + 1
         gaussian_image = low_pass_img(stack[-1], ksize, sigma) # Apply the filter on the previous image
         stack.append(gaussian_image)
     return stack

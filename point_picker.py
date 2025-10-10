@@ -1,6 +1,6 @@
 from utils import *
 
-# Displays the images side by side and asks the user how many correspondance points they want to pick
+# Displays the images side by side and asks the user how many correspondence points they want to pick
 # Saves those points as two arrays and returns that
 def get_pts(img1, img2):
     num_points = input("How many corresponding points do you want to select: ")
@@ -60,31 +60,6 @@ def load_correspondence_points(folder_path, img1_name, img2_name):
             img1_pts.append((float(x1), float(y1)))
             img2_pts.append((float(x2), float(y2)))
     return img1_pts, img2_pts
-
-# Given the images, their correspondences, and their names, saves the correspondence images
-def save_points_on_images(img1, img2, img1_pts, img2_pts, img1_name, img2_name):
-    # Convert images back to uint for opencv
-    img1 = float64_to_uint8(img1)
-    img2 = float64_to_uint8(img2)
-
-    # Convert images back to BGR instead of RGB
-    img1 = cv.cvtColor(img1, cv.COLOR_RGB2BGR)
-    img2 = cv.cvtColor(img2, cv.COLOR_RGB2BGR)
-    
-    # Draw points on img1
-    for pt in img1_pts:
-        x, y = int(pt[0]), int(pt[1])
-        cv.circle(img1, (x, y), radius=10, color=(0,0,255), thickness=-1)
-
-    # Draw points on img2
-    for pt in img2_pts:
-        x, y = int(pt[0]), int(pt[1])
-        cv.circle(img2, (x, y), radius=10, color=(0,0,255), thickness=-1)
-
-    # Save images
-    
-    save_img("./out/1.2", f"correspondence_{img1_name}", img1, normalize=False, bgr=True)
-    save_img("./out/1.2", f"correspondence_{img2_name}", img2, normalize=False, bgr=True)
 
 def get_rect_img_pts(img):
     # Show both images side-by-side

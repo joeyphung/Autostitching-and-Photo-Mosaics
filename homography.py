@@ -66,4 +66,13 @@ if __name__ == "__main__":
     print(H)
 
     # Save the correspondences visualized on the images
-    save_points_on_images(img1, img2, img1_pts, img2_pts, img1_name, img2_name)
+
+    # Convert images back to uint so that they can be converted to BGR for openCV
+    img1 = cv.cvtColor(float64_to_uint8(img1), cv.COLOR_RGB2BGR)
+    img2 = cv.cvtColor(float64_to_uint8(img2), cv.COLOR_RGB2BGR)
+
+    colored_img1 = draw_on_img(img1, img1_pts, radii=10, color=(0,0,255))
+    colored_img2 = draw_on_img(img2, img2_pts, radii=10, color=(0,0,255))
+
+    save_img("./out/1.2", f"correspondence_{img1_name}", img1, normalize=False, bgr=True)
+    save_img("./out/1.2", f"correspondence_{img2_name}", img2, normalize=False, bgr=True)

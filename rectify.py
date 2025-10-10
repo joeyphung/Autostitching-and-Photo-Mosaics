@@ -48,7 +48,7 @@ if __name__ == "__main__":
     # Retrieve the arguments from the command line
     if command_line:
         parser = argparse.ArgumentParser()
-        parser.add_argument("img_path", type=str, help="Path to the image 1 file")
+        parser.add_argument("img_path", type=str, help="Path to the image file")
         parser.add_argument("get_new_pts", type=bool, help="Whether to get new rectify points")
         parser.add_argument("nn", type=bool, help="Whether to use nn interpolation or bilinear interpolation")
         args = parser.parse_args()

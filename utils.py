@@ -89,3 +89,13 @@ def uint8_to_float64(img):
 # Could be a grayscale image or a color image
 def normalize_img(img):
     return (img - img.min()) / (img.max() - img.min())
+
+# Given the image, and points, draws on a copy of the image and returns the mutated copy
+# Expects img_pts to be an (nx2) matrix with (x, y) format
+def draw_on_img(img, img_pts, radii, color):
+    # Draw points on a copy of the image (so not to mutate the original)
+    img_copy = img.copy()
+    for pt in img_pts:
+        x, y = int(pt[0]), int(pt[1])
+        cv.circle(img_copy, (x, y), radius=radii, color=color, thickness=-1)
+    return img_copy

@@ -1,8 +1,8 @@
 from corner_detection import *
-import random
 
-def get_features(img, N):
-    ANMS_pts = ANMS(img, N)
+# Returns an array of features and an array of the AMNS points
+def get_features(img, num_pts):
+    ANMS_pts, _ = ANMS(img, num_pts=num_pts)
     gray_img = cv.cvtColor(img, cv.COLOR_BGR2GRAY) # Convert to gray for patches (reliant on structure not color)
     gray_img = uint8_to_float64(gray_img)          # Convert to float for internal computation
 
@@ -20,7 +20,8 @@ def get_features(img, N):
         # Save the feature as a vector
         features.append(feature.flatten())
 
-    return features
+    features = np.array(features)
+    return features, ANMS_pts
 
 if __name__ == "__main__":
     command_line = False
@@ -28,26 +29,26 @@ if __name__ == "__main__":
     # Retrieve the arguments from the command line
     if command_line:
         parser = argparse.ArgumentParser()
-        parser.add_argument("img_path", type=str, help="Path to the image 1 file")
-        parser.add_argument("num_points", type=str, help="Number of points returned from ANMS")
+        parser.add_argument("img_path", type=str, help="Path to the image file")
+        parser.add_argument("num_pts", type=str, help="Number of points returned from ANMS")
         parser.add_argument("save_cnt", type=str, help="How many features to save as files")
         args = parser.parse_args()
 
         img_path = args.img_path
-        num_points = args.num_points
+        num_pts = args.num_pts
         save_cnt = args.save_cnt
 
     # Manually set values (not from the command line)
     else:
         img_path = "./data/img1.jpg"
-        num_points = 250
+        num_pts = 500
         save_cnt = 6
 
     # Load the images in BGR, no need to convert to float since no internal computation on the images is being done 
     img, img_name = load_img(img_path, cv.IMREAD_COLOR_BGR, to_float=False, display=False, shrink=True)
 
-    features = get_features(img, N=num_points)
-    random.shuffle(features) # Shuffle the features so the ones we save look varied
+    features, _ = get_features(img, num_pts=num_pts)
+    np.random.shuffle(features) # Shuffle the features so the ones we save look varied
     for i in range(save_cnt):
         feature_flat = features[i]
         feature_unflat = feature_flat.reshape((8, 8))

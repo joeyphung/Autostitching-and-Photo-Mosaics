@@ -112,4 +112,4 @@ if __name__ == "__main__":
     else:
         img1_pts, img2_pts = load_correspondence_points("./out/1.4", img1_name, img2_name)
 
-    mosaic(img1, img2, img1_name, img2_name, img1_pts, img2_pts, nn=nn, display=False, save=True)
+    mosaic(img1, img2, img1_name, img2_name, img1_pts, img2_pts, nn=nn, display=True, save=True)
