@@ -9,12 +9,12 @@ def path_to_filename(filename):
 
 # Loads an image from a specified path with a specified cv_type and displays it if the display flag is set to True
 # Also converts to float is the to_float flag is set
-def load_img(path, cv_type, to_float, display, shrink):
+def load_img(path, cv_type, to_float, display, shrink, size=1000):
     img = cv.imread(path, cv_type)
     assert img is not None
 
     if shrink:
-        while img.shape[0] * img.shape[1] >  1000 * 1000:
+        while img.shape[0] * img.shape[1] >  size * size:
             img = cv.resize(img, (0, 0), fx = 0.5, fy = 0.5, interpolation = cv.INTER_AREA)
 
     # Convert image front uints to floats for internal computation
@@ -29,6 +29,10 @@ def load_img(path, cv_type, to_float, display, shrink):
 
 # Displays the full image without it going out of the screen size, press a key to close the image
 def display_img(img, bgr=True):
+
+    # Ensure the image is in uint8's so that cvtColor works
+    img = float64_to_uint8(img)
+
     # If the image is not grayscale then convert it to RGBA
     if img.ndim == 3: 
         if bgr: 

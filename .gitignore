@@ -1,1 +1,5 @@
+# Ignore all folders named "submission" and their contents
 **/submission/
+
+# Ignore any files named "submission.zip"
+**/submission.zip
