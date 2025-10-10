@@ -1,4 +1,4 @@
-from feature_description import *
+from feature_matching import *
 
 # Returns two arrays of the points that line up in the two images
 def get_matching_features(img1, img2, num_pts, threshold, save_cnt=0):
