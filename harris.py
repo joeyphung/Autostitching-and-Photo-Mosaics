@@ -2,7 +2,6 @@
 import numpy as np
 from skimage.feature import corner_harris, peak_local_max
 
-
 def get_harris_corners(im, edge_discard=20):
     """
     This function takes a b&w image and an optional amount to discard
@@ -29,27 +28,3 @@ def get_harris_corners(im, edge_discard=20):
            (coords[:, 1] < im.shape[1] - edge)
     coords = coords[mask].T
     return h, coords
-
-
-def dist2(x, c):
-    """
-    dist2  Calculates squared distance between two sets of points.
-
-    Description
-    D = DIST2(X, C) takes two matrices of vectors and calculates the
-    squared Euclidean distance between them.  Both matrices must be of
-    the same column dimension.  If X has M rows and N columns, and C has
-    L rows and N columns, then the result has M rows and L columns.  The
-    I, Jth entry is the  squared distance from the Ith row of X to the
-    Jth row of C.
-
-    Adapted from code by Christopher M Bishop and Ian T Nabney.
-    """
-
-    ndata, dimx = x.shape
-    ncenters, dimc = c.shape
-    assert dimx == dimc, 'Data dimension does not match dimension of centers'
-
-    return (np.ones((ncenters, 1)) * np.sum((x**2).T, axis=0)).T + \
-            np.ones((   ndata, 1)) * np.sum((c**2).T, axis=0)    - \
-            2 * np.inner(x, c)

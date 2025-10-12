@@ -2,6 +2,7 @@ from feature_matching import *
 from mosaic import *
 from homography import *
 
+# Outputs an np.array of RANSAC points for each image in the shape of (n, 2) and the form of (x, y)
 def RANSAC(img1, img2, num_pts, threshold, iterations, epsilon):
     match_pts1, match_pts2 = get_matching_features(img1, img2, num_pts, threshold)
 
@@ -36,11 +37,24 @@ def RANSAC(img1, img2, num_pts, threshold, iterations, epsilon):
         if len(temp_pts1) > len(RANSAC_pts1):
             RANSAC_pts1, RANSAC_pts2 = temp_pts1, temp_pts2
 
+    RANSAC_pts1 = np.array(RANSAC_pts1)
+    RANSAC_pts2 = np.array(RANSAC_pts2)
+
     return RANSAC_pts1, RANSAC_pts2
+
+def plot_RANSAC_pts(img1, img2, img1_name, img2_name, RANSAC_pts1, RANSAC_pts2):
+    assert RANSAC_pts1 is not None
+
+    colored_img1 = draw_on_img(img1, RANSAC_pts1, radii=7, color=(0,255,255))
+    colored_img2 = draw_on_img(img2, RANSAC_pts2, radii=7, color=(0,255,255))
+
+    save_img("./out/2.4", f"{img1_name}_RANSAC_points", colored_img1, normalize=False, bgr=True)
+    save_img("./out/2.4", f"{img2_name}_RANSAC_points", colored_img2, normalize=False, bgr=True)
 
 def autostitch(img1, img2, img1_name, img2_name, num_pts, threshold, iterations, epsilon, nn, display, save):
     # RANSAC expects BGR images that are in uint8 (which was what was loaded in)
     RANSAC_pts1, RANSAC_pts2 = RANSAC(img1, img2, num_pts, threshold, iterations, epsilon)
+    plot_RANSAC_pts(img1, img2, img1_name, img2_name, RANSAC_pts1, RANSAC_pts2)
 
     # Mosaic expects RGB images that are in floats
     img1 = uint8_to_float64(cv.cvtColor(img1, cv.COLOR_BGR2RGB))
@@ -73,8 +87,8 @@ if __name__ == "__main__":
 
     # Manually set values (not from the command line)
     else:
-        img1_path = "./data/img5.jpg"
-        img2_path = "./data/img6.jpg"
+        img1_path = "./data/img1.jpg"
+        img2_path = "./data/img2.jpg"
         num_pts = 500
         threshold = 0.7
         iterations = 1000

@@ -1,35 +1,3 @@
-# Image Mosaicing and Homography Project
-
-## Summary
-
-This project is a collection of Python scripts that use computer vision techniques to manipulate and combine images. The core functionalities include computing homography matrices, warping images with various interpolation methods, rectifying images to correct perspective distortion, and stitching multiple images together to create a panoramic mosaic. The project leverages libraries such as OpenCV, NumPy, and SciPy to perform complex image transformations and blending.
-
----
-## Table of Contents
-1.  [Requirements](#requirements)
-2.  [Usage](#usage)
-    * [Running the Scripts](#running-the-scripts)
-    * [homography.py](#homographypy)
-    * [warp.py](#warppy)
-    * [rectify.py](#rectifypy)
-    * [mosaic.py](#mosaicpy)
-    * [Helper Files](#helper-files)
-
----
-## Requirements
-To run the scripts in this project, you need to have Python installed along with the following libraries:
-
-* **numpy**: For numerical operations and matrix manipulations.
-* **opencv-python**: For core computer vision functions and image I/O.
-* **matplotlib**: For displaying images and selecting points interactively.
-* **scipy**: For signal processing and image filtering.
-
-You can install these dependencies using pip:
-```bash
-pip install numpy opencv-python matplotlib scipy
-```
-
----
 ## Usage
 This project is divided into several files, each responsible for a specific part of the image processing pipeline.
 
@@ -56,7 +24,7 @@ This file contains functions to apply a homography transformation to an image, e
 * `warpImageBilinear(img, H, out_dim=None)`: Warps an image using bilinear interpolation. For each pixel in the output image, it finds the corresponding non-integer location in the source image and calculates a weighted average of the four nearest pixel values. This produces a smoother, higher-quality result than nearest-neighbor interpolation.
 
 ### `rectify.py`
-This script uses the homography and warping functions to perform image rectification. Rectification transforms an image to correct for perspective distortion, making a planar surface in the scene appear front-parallel.
+This script handles image rectification, which adjusts an image to correct perspective distortion. It makes tilted or angled surfaces appear flat and front-facing.
 
 * `rectify(img, img_name, img_pts)`: This function orchestrates the rectification process.
     * **Input**: It takes the source image (`img`), its name, and a list of 4 points (`img_pts`) that define the corners of the planar region to be rectified.
@@ -75,6 +43,46 @@ This script stitches two images together to create a single panoramic mosaic. It
         4.  Pads both images to ensure they are the same size.
         5.  Uses multi-resolution blending (from `multiresolution_blending.py`) to smoothly combine the overlapping regions of the two images, avoiding visible seams.
     * **Output**: The final blended mosaic image.
+
+### `harris.py`
+This script is responsible for the initial interest point detection in an image.
+
+* `get_harris_corners(im)`: This function identifies corners, which are regions in the image with strong intensity variation in all directions.
+    * **Input**: A grayscale image.
+    * **Process**: It applies the Harris corner detection algorithm to find interest points. It then refines these locations to find local maxima and discards any points found too close to the image border.
+    * **Output**: Returns an array of `(y, x)` coordinates for the detected Harris corners.
+
+### `corner_detection.py`
+This script filters the corners detected by `harris.py` to get the best points while remaining spatially distributed.
+
+* `ANMS(img, num_pts)`: This function implements **Adaptive Non-Maximal Suppression**.
+    * **Input**: An image and the desired number of interest points (`num_pts`).
+    * **Process**: It takes the vast number of corners from the Harris detector and selects the best `num_pts` of them. The selection criteria ensures that the chosen points are not just the strongest corners but are also spread out across the entire image, which is crucial for calculating an accurate homography.
+    * **Output**: An array containing the `(y, x)` coordinates of the `num_pts` best-distributed corners.
+
+### `feature_extraction.py`
+This script creates a robust descriptor for each interest point.
+
+* `get_features(img, num_pts)`: This function generates a feature vector for each keypoint from ANMS.
+    * **Input**: An image and the number of points to pass into ANMS.
+    * **Process**: For each ANMS point, it extracts a 40x40 pixel patch from the image. This patch is then downsampled to 8x8. To make the feature invariant to lighting changes, it is normalized by subtracting the mean and dividing by the standard deviation. Finally, the 8x8 patch is flattened into a 64-element feature vector.
+    * **Output**: An array of feature vectors and an array of the corresponding ANMS points.
+
+### `feature_matching.py`
+This script finds corresponding features between two images.
+
+* `get_matching_features(img1, img2, num_pts, threshold)`: This is the core function for finding point correspondences.
+    * **Input**: Two images, the number of points, and a threshold for the ratio test.
+    * **Process**: It extracts feature vectors from both images. For each feature in the first image, it finds its two nearest neighbors in the second image using a k-d tree for efficiency. It then applies **Lowe's ratio test** by comparing the distance to the nearest neighbor with the distance to the second-nearest neighbor. If the ratio is below the `threshold`, the match is considered strong and unambiguous.
+    * **Output**: Two arrays of `(y, x)` coordinates that represent the matched points between the two images.
+
+### `RANSAC.py`
+This script computes a robust homography by filtering out incorrect matches (outliers).
+
+* `RANSAC(img1, img2, ..., iterations, epsilon)`: This function implements the **RANdom SAmple Consensus** algorithm.
+    * **Input**: The matched points from the previous step, the number of iterations to run, and an `epsilon` threshold for classifying inliers.
+    * **Process**: It iteratively computes a homography matrix from a random sample of 4 point pairs. It then tests this homography against all other matched pairs. Any pair where the transformed point from the first image lands within `epsilon` pixels of its corresponding point in the second image is counted as an "inlier." After many iterations, the algorithm returns the set of inliers from the model that had the most support.
+    * **Output**: The cleaned, robust set of corresponding points (inliers) that can be used to compute the final, accurate homography for stitching.
 
 ### Helper Files
 * **`point_picker.py`**: Provides functions for users to interactively select corresponding points on images using `matplotlib`.

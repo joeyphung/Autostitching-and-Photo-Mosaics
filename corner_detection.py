@@ -17,7 +17,6 @@ def save_harris_on_image(img, img_name):
 
     # Save images
     save_img("./out/2.1", f"{img_name}_harris_points", colored_img, normalize=False, bgr=True)
-    save_img("./out/2.1", f"{img_name}_harris_image", h, normalize=False)
 
 # Given an image and a (2, n) array of it's harris points, saves an image with the harris points marked on it
 def save_ANMS_on_image(img, img_name, N):
@@ -109,7 +108,7 @@ if __name__ == "__main__":
 
     # Manually set values (not from the command line)
     else:
-        img_path = "./data/img1.jpg"
+        img_path = "./data/img2.jpg"
         num_pts = 500
 
     # Load the images in BGR, no need to convert to float since no internal computation on the images is being done 

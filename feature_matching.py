@@ -44,8 +44,8 @@ def plot_matching_features(img1, img2, img1_name, img2_name, num_pts, threshold,
     match_pts1 = match_pts1[:, ::-1]
     match_pts2 = match_pts2[:, ::-1]
 
-    colored_img1 = draw_on_img(img1, match_pts1, radii=5, color=(0,0,255))
-    colored_img2 = draw_on_img(img2, match_pts2, radii=5, color=(0,0,255))
+    colored_img1 = draw_on_img(img1, match_pts1, radii=7, color=(0,0,255))
+    colored_img2 = draw_on_img(img2, match_pts2, radii=7, color=(0,0,255))
 
     save_img("./out/2.3", f"{img1_name}_match_points", colored_img1, normalize=False, bgr=True)
     save_img("./out/2.3", f"{img2_name}_match_points", colored_img2, normalize=False, bgr=True)
@@ -71,8 +71,8 @@ if __name__ == "__main__":
 
     # Manually set values (not from the command line)
     else:
-        img1_path = "./data/img5.jpg"
-        img2_path = "./data/img6.jpg"
+        img1_path = "./data/img1.jpg"
+        img2_path = "./data/img2.jpg"
         num_pts = 500
         threshold = 0.7
         save_cnt = 3
